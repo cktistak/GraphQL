@@ -1,42 +1,23 @@
-Set-Content -LiteralPath "index.html" -Value @'
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login</title>
+  <title>Sign In</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>Sign In</h1>
+  <div class="card">
+    <h1>Zone01 Profile</h1>
+    <p>Sign in with your username or email</p>
 
-  <form id="loginForm">
-    <div>
-      <label for="identifier">Username or Email</label><br/>
-      <input
-        type="text"
-        id="identifier"
-        name="identifier"
-        autocomplete="username"
-        placeholder="you@example.com"
-      />
-    </div>
-
-    <div>
-      <label for="password">Password</label><br/>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        autocomplete="current-password"
-        placeholder="password"
-      />
-    </div>
-
-    <br/>
-    <button type="submit">Sign In</button>
-  </form>
-
-  <p id="error" style="color: red;"></p>
+    <form id="loginForm">
+      <input type="text" id="identifier" placeholder="Username or email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <p id="error" class="error"></p>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
 
   <script src="app.js"></script>
 </body>
