@@ -4,16 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>My Profile</h1>
-  <button id="logoutBtn">Log Out</button>
+  <header>
+    <h1>My Profile</h1>
+    <button id="logoutBtn">Log Out</button>
+  </header>
 
-  <div id="profile">
-    <p>Loading...</p>
-  </div>
+  <main>
+    <div id="loading">Loading…</div>
 
-  <pre id="debug"></pre>
+    <div id="content" hidden>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Total XP</span>
+          <span id="totalXP" class="stat-value">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Audit Ratio</span>
+          <span id="auditRatio" class="stat-value">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Pass Rate</span>
+          <span id="passRate" class="stat-value">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>XP Over Time</h2>
+        <div id="xpChart" class="graph"></div>
+      </div>
+
+      <div class="card">
+        <h2>Pass vs Fail</h2>
+        <div id="pfChart" class="graph"></div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Results</h2>
+        <table>
+          <thead><tr><th>Project</th><th>Type</th><th>Grade</th><th>Date</th></tr></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
 
   <script src="app.js"></script>
 </body>
