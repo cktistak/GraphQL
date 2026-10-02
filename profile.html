@@ -1,56 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Profile</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zone01 — My Profile</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>My Profile</h1>
-    <button id="logoutBtn">Log Out</button>
+    <h1 id="userLogin">My Profile</h1>
+    <button id="logoutBtn" class="btn-secondary" type="button">Log Out</button>
   </header>
 
   <main>
-    <div id="loading">Loading…</div>
+    <div id="loading" role="status">Loading…</div>
 
     <div id="content" hidden>
-      <div class="stats">
+      <section class="stats" aria-label="Profile information">
         <div class="stat">
-          <span class="stat-label">Total XP</span>
+          <h2 class="stat-label">Total XP</h2>
           <span id="totalXP" class="stat-value">—</span>
+          <p>All learning paths</p>
         </div>
         <div class="stat">
-          <span class="stat-label">Audit Ratio</span>
+          <h2 class="stat-label">Audit Ratio</h2>
           <span id="auditRatio" class="stat-value">—</span>
+          <p>Done / received audit XP</p>
         </div>
         <div class="stat">
-          <span class="stat-label">Pass Rate</span>
+          <h2 class="stat-label">Pass Rate</h2>
           <span id="passRate" class="stat-value">—</span>
+          <p>All graded attempts</p>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2>XP Over Time</h2>
-        <div id="xpChart" class="graph"></div>
-      </div>
+      <section aria-labelledby="statisticsTitle">
+        <h2 id="statisticsTitle">Statistics</h2>
+        <div class="card">
+          <h3>XP Over Time</h3>
+          <p>Monthly XP across all learning paths, including piscines. Dates use UTC.</p>
+          <div id="xpChart" class="graph"></div>
+        </div>
+        <div class="card">
+          <h3>Pass vs Fail</h3>
+          <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
+          <div id="pfChart" class="graph"></div>
+        </div>
+      </section>
 
-      <div class="card">
-        <h2>Pass vs Fail</h2>
-        <div id="pfChart" class="graph"></div>
-      </div>
-
-      <div class="card">
-        <h2>Recent Results</h2>
-        <table>
-          <thead><tr><th>Project</th><th>Type</th><th>Grade</th><th>Date</th></tr></thead>
-          <tbody id="resultsBody"></tbody>
-        </table>
-      </div>
+      <section class="card" aria-labelledby="resultsTitle">
+        <h2 id="resultsTitle">Recent Results</h2>
+        <p>Your 20 most recent attempts. Dates use UTC.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Project / exercise</th>
+                <th scope="col">Type</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Outcome</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
-
-  <script src="app.js"></script>
 </body>
 </html>
