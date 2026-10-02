@@ -1,6 +1,6 @@
-const GRAPHQL = 'https://platform.zone01.gr/api/graphql-engine/v1/graphql';
-const AUTH = 'https://platform.zone01.gr/api/auth/signin';
-const TOKEN_KEY = 'zone01_token';
+const PLATFORM = 'https://platform.zone01.gr';
+const GRAPHQL = `${PLATFORM}/api/graphql-engine/v1/graphql`;
+const AUTH = `${PLATFORM}/api/auth/signin`;
 
 let token = null;
 let userId = null;
@@ -70,10 +70,15 @@ function extractUserId(sessionToken) {
 }
 
 function handleLogout() {
-  localStorage.removeItem(TOKEN_KEY);
   token = null;
   userId = null;
   document.getElementById('content').hidden = true;
+
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+  }
+
   window.location.replace('index.html');
 }
 
@@ -160,17 +165,21 @@ async function loadProfile() {
   return { user, tx, results };
 }
 
+function sumAmounts(transactions) {
+  return transactions.reduce(
+    (total, transaction) => total + Number(transaction.amount),
+    0
+  );
+}
+
 function renderProfile({ user, tx, results }) {
   document.getElementById('userLogin').textContent = `${user.login}'s profile`;
 
-  const xpTx = tx.filter((transaction) => transaction.type === 'xp');
-  const totalXP = xpTx.reduce((sum, transaction) => sum + Number(transaction.amount), 0);
+  const totalXP = sumAmounts(xpTx);
   document.getElementById('totalXP').textContent = totalXP.toLocaleString();
 
-  const auditUp = tx.filter((transaction) => transaction.type === 'up')
-    .reduce((sum, transaction) => sum + Number(transaction.amount), 0);
-  const auditDown = tx.filter((transaction) => transaction.type === 'down')
-    .reduce((sum, transaction) => sum + Number(transaction.amount), 0);
+  const auditUp = sumAmounts(tx.filter(transaction => transaction.type === 'up'));
+  const auditDown = sumAmounts(tx.filter(transaction => transaction.type === 'down'));
   document.getElementById('auditRatio').textContent = auditDown > 0 ? (auditUp / auditDown).toFixed(2) : '—';
 
   const graded = results.filter((result) => result.grade != null);
