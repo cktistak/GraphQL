@@ -57,8 +57,9 @@ button:disabled {
 .card,
 .stat {
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .04);
 }
 
 .card {
@@ -149,8 +150,9 @@ main {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: #4f46e5;
   display: block;
   margin-top: .25rem;
@@ -201,6 +203,35 @@ th {
 
 tr:hover td {
   background: #f8fafc;
+}
+
+.status {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.status.pass {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.status.fail {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.status.pending {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.empty-state {
+  padding: 1.5rem;
+  text-align: center;
+  color: #64748b;
 }
 
 @media (max-width: 600px) {
