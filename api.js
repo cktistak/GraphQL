@@ -90,8 +90,21 @@ async function loadAllRows(token, userId, graphql, table) {
 }
 
 export async function loadProfile(token, userId) {
-  // Normal query.
-  const userData = await query(token, '{ user { id login } }');
+  // Normal user query, plus the highest level from programme modules.
+  const userData = await query(token, `
+    query Profile($uid: Int!) {
+      user { id login campus createdAt }
+      level: transaction(
+        where: {
+          userId: {_eq: $uid}
+          type: {_eq: "level"}
+          event: {object: {type: {_eq: "module"}}}
+        }
+        order_by: {amount: desc}
+        limit: 1
+      ) { amount }
+    }
+  `, { uid: userId });
   const user = userData.user.find((user) => user.id === userId);
   if (!user) throw new Error('Your user profile could not be found.');
 
@@ -123,5 +136,5 @@ export async function loadProfile(token, userId) {
   ]);
 
   results.sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt) || second.id - first.id);
-  return { user, tx, results };
+  return { user, level: userData.level[0]?.amount ?? null, tx, results };
 }

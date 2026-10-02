@@ -37,9 +37,9 @@ export function renderXPChart(transactions) {
 
   for (let tick = 0; tick <= 4; tick++) {
     const amount = minimum + (maximum - minimum) * tick / 4;
-    svg.appendChild(svgEl('line', { x1: left, x2: width - 15, y1: y(amount), y2: y(amount), stroke: '#e2e8f0' }));
+    svg.appendChild(svgEl('line', { x1: left, x2: width - 15, y1: y(amount), y2: y(amount), stroke: 'var(--border)' }));
     svg.appendChild(svgEl('text', {
-      x: left - 8, y: y(amount) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#64748b',
+      x: left - 8, y: y(amount) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)',
     }, Math.round(amount).toLocaleString()));
   }
 
@@ -51,14 +51,14 @@ export function renderXPChart(transactions) {
     const description = `${label}: ${amount.toLocaleString()} XP`;
     const bar = svgEl('rect', {
       x, y: Math.min(y(0), y(amount)), width: columnWidth - 8,
-      height: Math.abs(y(amount) - y(0)), rx: 3, fill: '#4f46e5',
+      height: Math.abs(y(amount) - y(0)), rx: 3, fill: 'var(--accent)',
       tabindex: 0, 'aria-label': description,
     });
     bar.appendChild(svgEl('title', {}, description));
     svg.appendChild(bar);
     svg.appendChild(svgEl('text', {
       x: x + (columnWidth - 8) / 2, y: top + plotHeight + 20,
-      'text-anchor': 'middle', 'font-size': 12, fill: '#64748b',
+      'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)',
       transform: `rotate(-30,${x + (columnWidth - 8) / 2},${top + plotHeight + 20})`,
     }, label));
   });
@@ -77,22 +77,22 @@ export function renderDonutChart(passed, failed) {
   const svg = svgEl('svg', { viewBox: '0 0 360 220', role: 'img', 'aria-label': `${passed} passed and ${failed} failed attempts` });
   const circumference = 2 * Math.PI * 70;
   const passedLength = passed / total * circumference;
-  svg.appendChild(svgEl('circle', { cx: 105, cy: 110, r: 70, fill: 'none', stroke: '#ef4444', 'stroke-width': 26 }));
+  svg.appendChild(svgEl('circle', { cx: 105, cy: 110, r: 70, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 26 }));
   if (passed > 0) {
     svg.appendChild(svgEl('circle', {
-      cx: 105, cy: 110, r: 70, fill: 'none', stroke: '#22c55e', 'stroke-width': 26,
+      cx: 105, cy: 110, r: 70, fill: 'none', stroke: 'var(--success)', 'stroke-width': 26,
       'stroke-dasharray': `${passedLength} ${circumference - passedLength}`,
       transform: 'rotate(-90 105 110)',
     }));
   }
-  svg.appendChild(svgEl('text', { x: 105, y: 110, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 'bold', fill: '#1e293b' }, total));
-  svg.appendChild(svgEl('text', { x: 105, y: 132, 'text-anchor': 'middle', 'font-size': 14, fill: '#64748b' }, 'Attempts'));
+  svg.appendChild(svgEl('text', { x: 105, y: 110, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 'bold', fill: 'var(--text)' }, total));
+  svg.appendChild(svgEl('text', { x: 105, y: 132, 'text-anchor': 'middle', 'font-size': 14, fill: 'var(--muted)' }, 'Attempts'));
 
-  [{ label: 'Pass', amount: passed, color: '#22c55e' }, { label: 'Fail', amount: failed, color: '#ef4444' }]
+  [{ label: 'Pass', amount: passed, color: 'var(--success)' }, { label: 'Fail', amount: failed, color: 'var(--danger)' }]
     .forEach(({ label, amount, color }, index) => {
       const y = 87 + index * 30;
       svg.appendChild(svgEl('rect', { x: 200, y, width: 14, height: 14, rx: 2, fill: color }));
-      svg.appendChild(svgEl('text', { x: 222, y: y + 12, 'font-size': 14, fill: '#475569' }, `${label}: ${amount}`));
+      svg.appendChild(svgEl('text', { x: 222, y: y + 12, 'font-size': 14, fill: 'var(--text)' }, `${label}: ${amount}`));
     });
   box.appendChild(svg);
 }

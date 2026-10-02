@@ -49,8 +49,17 @@ function sumAmounts(transactions) {
   return transactions.reduce((total, transaction) => total + Number(transaction.amount), 0);
 }
 
-function renderProfile({ user, tx, results }) {
+function renderProfile({ user, level, tx, results }) {
   document.getElementById('userLogin').textContent = `${user.login}'s profile`;
+
+  const details = [`ID ${user.id}`];
+  if (user.campus) details.push(user.campus);
+  if (user.createdAt) {
+    const joined = new Date(user.createdAt).toLocaleDateString('en-GB', { timeZone: 'UTC' });
+    details.push(`Joined ${joined}`);
+  }
+  document.getElementById('userDetails').textContent = details.join(' · ');
+  document.getElementById('level').textContent = level == null ? '—' : Number(level).toLocaleString();
 
   const xpTx = tx.filter((transaction) => transaction.type === 'xp');
   const totalXP = sumAmounts(xpTx);
