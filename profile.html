@@ -30,6 +30,7 @@
         <button id="tab-activities" class="btn-secondary" type="button" role="tab" aria-controls="activities" aria-selected="false" tabindex="-1">Projects & exercises</button>
         <button id="tab-skills" class="btn-secondary" type="button" role="tab" aria-controls="skills" aria-selected="false" tabindex="-1">Skills</button>
         <button id="tab-results" class="btn-secondary" type="button" role="tab" aria-controls="results" aria-selected="false" tabindex="-1">Results</button>
+        <button id="tab-statistics" class="btn-secondary" type="button" role="tab" aria-controls="statistics" aria-selected="false" tabindex="-1">Statistics</button>
       </div>
 
       <section id="personal" class="card" role="tabpanel" aria-labelledby="tab-personal" tabindex="0">
@@ -53,11 +54,6 @@
             <span id="totalXP" class="stat-value">—</span>
             <p>All learning paths</p>
           </div>
-        </div>
-        <div class="card">
-          <h3>XP Over Time</h3>
-          <p>Monthly XP across all learning paths, including piscines. Dates use UTC.</p>
-          <div id="xpChart" class="graph"></div>
         </div>
       </section>
 
@@ -109,9 +105,6 @@
         <h2 id="resultsTitle">Recent Results</h2>
         <p><strong>Pass rate:</strong> <span id="passRate">—</span></p>
         <p id="attemptSummary"></p>
-        <h3>Pass vs Fail</h3>
-        <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
-        <div id="pfChart" class="graph"></div>
         <h3>Attempt History</h3>
         <p>Your 20 most recent attempts. Dates use UTC.</p>
         <div class="table-scroll">
@@ -127,6 +120,25 @@
             </thead>
             <tbody id="resultsBody"></tbody>
           </table>
+        </div>
+      </section>
+
+      <section id="statistics" role="tabpanel" aria-labelledby="tab-statistics" tabindex="0" hidden>
+        <h2>Statistics</h2>
+        <div class="card">
+          <h3>XP Over Time</h3>
+          <p>Monthly XP across all learning paths, including piscines. Dates use UTC.</p>
+          <div id="xpChart" class="graph"></div>
+        </div>
+        <div class="card">
+          <h3>Pass vs Fail</h3>
+          <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
+          <div id="pfChart" class="graph"></div>
+        </div>
+        <div class="card">
+          <h3>Audit XP: Done vs Received</h3>
+          <p>Compare the XP from audits you completed with the XP from audits you received.</p>
+          <div id="auditChart" class="graph"></div>
         </div>
       </section>
     </div>

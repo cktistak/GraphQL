@@ -1,4 +1,4 @@
-import { renderXPChart, renderDonutChart } from './charts.js';
+import { renderXPChart, renderDonutChart, renderAuditChart } from './charts.js';
 
 const byId = (id) => document.getElementById(id);
 const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) : '—';
@@ -13,6 +13,7 @@ const sections = {
   activities: renderActivities,
   skills: renderSkills,
   results: renderResults,
+  statistics: renderStatistics,
 };
 
 export function renderHeader({ user }) {
@@ -39,7 +40,6 @@ function renderProgress({ level, transactions }) {
     level: level == null ? '—' : Number(level).toLocaleString(),
     totalXP: sum(transactions, 'xp').toLocaleString(),
   });
-  renderXPChart(transactions.filter((tx) => tx.type === 'xp'));
 }
 
 function renderAudits({ transactions }) {
@@ -84,15 +84,19 @@ function renderSkills({ transactions }) {
   renderTable('skillsBody', rows, 2, 'No skills recorded yet.');
 }
 
-function renderResults({ results }) {
+function resultCounts(results) {
   const graded = results.filter((result) => result.grade != null);
   const passed = graded.filter((result) => result.grade >= 1).length;
-  const failed = graded.length - passed;
+  return { passed, failed: graded.length - passed, pending: results.length - graded.length };
+}
+
+function renderResults({ results }) {
+  const { passed, failed, pending } = resultCounts(results);
+  const graded = passed + failed;
   setText({
-    passRate: graded.length ? `${(passed / graded.length * 100).toFixed(1)}%` : '—',
-    attemptSummary: `${passed} passed · ${failed} failed · ${results.length - graded.length} pending attempts`,
+    passRate: graded ? `${(passed / graded * 100).toFixed(1)}%` : '—',
+    attemptSummary: `${passed} passed · ${failed} failed · ${pending} pending attempts`,
   });
-  renderDonutChart(passed, failed);
   renderTable('resultsBody', results.slice(0, 20).map((result) => {
     const status = result.grade == null ? 'pending' : result.grade >= 1 ? 'pass' : 'fail';
     const badge = document.createElement('span');
@@ -101,6 +105,13 @@ function renderResults({ results }) {
     return [activityName(result), result.object?.type || '—',
       result.grade == null ? '—' : `${(result.grade * 100).toFixed(1)}%`, badge, formatDate(result.createdAt)];
   }), 5, 'No results yet.');
+}
+
+function renderStatistics({ transactions, results }) {
+  const { passed, failed } = resultCounts(results);
+  renderXPChart(transactions.filter((tx) => tx.type === 'xp'));
+  renderDonutChart(passed, failed);
+  renderAuditChart(sum(transactions, 'up'), sum(transactions, 'down'));
 }
 
 function setText(values) {

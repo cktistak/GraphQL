@@ -1,8 +1,12 @@
 # Zone01 Profile
 
-A vanilla JavaScript dashboard for Zone01 Athens. Six tabs show personal
-information, progress, audits, projects and exercises, skills, and recent results.
+A vanilla JavaScript dashboard for Zone01 Athens. Seven tabs show personal
+information, progress, audits, projects and exercises, skills, recent results, and statistics.
 No dependencies or build step are required.
+
+The Statistics tab contains three SVG graphs: monthly XP, passed versus failed
+attempts, and audit XP done versus received. Graphs render on the first visit and
+reuse the loaded profile data.
 
 ## Run locally
 

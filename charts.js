@@ -97,6 +97,37 @@ export function renderDonutChart(passed, failed) {
   box.appendChild(svg);
 }
 
+export function renderAuditChart(given, received) {
+  const box = document.getElementById('auditChart');
+  box.replaceChildren();
+  if (!given && !received) {
+    box.textContent = 'No audit XP yet.';
+    return;
+  }
+
+  const maximum = Math.max(given, received, 1);
+  const svg = svgEl('svg', {
+    viewBox: '0 0 640 160', role: 'img',
+    'aria-label': `Audit XP: ${given.toLocaleString()} done, ${received.toLocaleString()} received`,
+  });
+  svg.style.minWidth = '640px';
+  [{ label: 'Done', amount: given, color: 'var(--success)' },
+    { label: 'Received', amount: received, color: 'var(--accent)' }].forEach(({ label, amount, color }, index) => {
+    const y = 30 + index * 65;
+    svg.appendChild(svgEl('text', {
+      x: 100, y: y + 20, 'text-anchor': 'end', 'font-size': 14, fill: 'var(--text)',
+    }, label));
+    svg.appendChild(svgEl('rect', { x: 110, y, width: 350, height: 30, rx: 4, fill: 'var(--border)' }));
+    const bar = svgEl('rect', { x: 110, y, width: amount / maximum * 350, height: 30, rx: 4, fill: color });
+    bar.appendChild(svgEl('title', {}, `${label}: ${amount.toLocaleString()} XP`));
+    svg.appendChild(bar);
+    svg.appendChild(svgEl('text', {
+      x: 625, y: y + 20, 'text-anchor': 'end', 'font-size': 14, fill: 'var(--text)',
+    }, `${amount.toLocaleString()} XP`));
+  });
+  box.appendChild(svg);
+}
+
 function svgEl(tag, attributes = {}, text = '') {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
