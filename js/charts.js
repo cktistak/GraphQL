@@ -1,10 +1,6 @@
 export function renderXPChart(transactions) {
-  const box = document.getElementById('xpChart');
-  box.replaceChildren();
-  if (!transactions.length) {
-    box.textContent = 'No XP yet.';
-    return;
-  }
+  const box = chartContainer('xpChart', transactions.length, 'No XP yet.');
+  if (!box) return;
 
   const monthly = new Map();
   for (const transaction of transactions) {
@@ -66,13 +62,9 @@ export function renderXPChart(transactions) {
 }
 
 export function renderDonutChart(passed, failed) {
-  const box = document.getElementById('pfChart');
-  box.replaceChildren();
   const total = passed + failed;
-  if (!total) {
-    box.textContent = 'No graded results yet.';
-    return;
-  }
+  const box = chartContainer('pfChart', total, 'No graded results yet.');
+  if (!box) return;
 
   const svg = svgEl('svg', { viewBox: '0 0 360 220', role: 'img', 'aria-label': `${passed} passed and ${failed} failed attempts` });
   const circumference = 2 * Math.PI * 70;
@@ -98,12 +90,8 @@ export function renderDonutChart(passed, failed) {
 }
 
 export function renderAuditChart(given, received) {
-  const box = document.getElementById('auditChart');
-  box.replaceChildren();
-  if (!given && !received) {
-    box.textContent = 'No audit XP yet.';
-    return;
-  }
+  const box = chartContainer('auditChart', given || received, 'No audit XP yet.');
+  if (!box) return;
 
   const maximum = Math.max(given, received, 1);
   const svg = svgEl('svg', {
@@ -129,12 +117,8 @@ export function renderAuditChart(given, received) {
 }
 
 export function renderAuditRatioChart(given, received) {
-  const box = document.getElementById('auditRatioChart');
-  box.replaceChildren();
-  if (!received) {
-    box.textContent = 'Ratio available once you receive audit XP.';
-    return;
-  }
+  const box = chartContainer('auditRatioChart', received, 'Ratio available once you receive audit XP.');
+  if (!box) return;
 
   const ratio = given / received;
   const maximum = Math.max(2, Math.ceil(ratio));
@@ -154,6 +138,13 @@ export function renderAuditRatioChart(given, received) {
     x: 344, y: 80, 'text-anchor': 'end', 'font-size': 16, fill: 'var(--muted)',
   }, maximum.toFixed(2)));
   box.appendChild(svg);
+}
+
+function chartContainer(id, hasData, emptyMessage) {
+  const box = document.getElementById(id);
+  box.replaceChildren();
+  if (!hasData) box.textContent = emptyMessage;
+  return hasData ? box : null;
 }
 
 function svgEl(tag, attributes = {}, text = '') {

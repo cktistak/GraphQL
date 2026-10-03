@@ -16,6 +16,7 @@ async function handleLogin(event) {
   const password = byId('password').value;
   const error = byId('error');
   const button = event.currentTarget.querySelector('button');
+  if (button.disabled) return;
   error.textContent = '';
 
   if (!identifier || !password) {
