@@ -91,9 +91,10 @@ async function loadAllRows(token, userId, graphql, table) {
 
 export async function loadProfile(token, userId) {
   // Normal user query, plus the highest level from programme modules.
-  const userData = await query(token, `
+  const [userData, tx, results] = await Promise.all([
+    query(token, `
     query Profile($uid: Int!) {
-      user { id login campus createdAt }
+      user { id login firstName lastName email campus createdAt }
       level: transaction(
         where: {
           userId: {_eq: $uid}
@@ -104,20 +105,19 @@ export async function loadProfile(token, userId) {
         limit: 1
       ) { amount }
     }
-  `, { uid: userId });
-  const user = userData.user.find((user) => user.id === userId);
-  if (!user) throw new Error('Your user profile could not be found.');
-
-  // Queries with arguments; results also use the nested object relationship.
-  const [tx, results] = await Promise.all([
+    `, { uid: userId }),
     loadAllRows(token, userId, `
       query Transactions($uid: Int!, $after: Int!) {
         transaction(
-          where: {userId: {_eq: $uid}, type: {_in: ["xp", "up", "down"]}, id: {_gt: $after}}
+          where: {
+            userId: {_eq: $uid}, id: {_gt: $after}
+            _or: [{type: {_in: ["xp", "up", "down"]}}, {type: {_like: "skill_%"}}]
+          }
           order_by: {id: asc}
           limit: 200
         ) {
-          id amount type createdAt
+          id amount type createdAt path
+          object { name type }
         }
       }
     `, 'transaction'),
@@ -135,6 +135,8 @@ export async function loadProfile(token, userId) {
     `, 'result'),
   ]);
 
+  const user = userData.user.find((user) => user.id === userId);
+  if (!user) throw new Error('Your user profile could not be found.');
   results.sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt) || second.id - first.id);
   return { user, level: userData.level[0]?.amount ?? null, tx, results };
 }
