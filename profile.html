@@ -16,49 +16,103 @@
     <button id="logoutBtn" class="btn-secondary" type="button">Log Out</button>
   </header>
 
-  <main>
-    <div id="loading" role="status">Loading…</div>
+  <main id="profileMain" aria-busy="true">
+    <div id="loading">
+      <p id="loadingMessage" role="status">Loading your profile and learning history…</p>
+      <button id="retryBtn" class="btn-secondary" type="button" hidden>Try Again</button>
+    </div>
 
     <div id="content" hidden>
-      <section class="stats" aria-label="Profile information">
-        <div class="stat">
-          <h2 class="stat-label">Level</h2>
-          <span id="level" class="stat-value">—</span>
-          <p>Highest programme level</p>
-        </div>
-        <div class="stat">
-          <h2 class="stat-label">Total XP</h2>
-          <span id="totalXP" class="stat-value">—</span>
-          <p>All learning paths</p>
-        </div>
-        <div class="stat">
-          <h2 class="stat-label">Audit Ratio</h2>
-          <span id="auditRatio" class="stat-value">—</span>
-          <p>Done / received audit XP</p>
-        </div>
-        <div class="stat">
-          <h2 class="stat-label">Pass Rate</h2>
-          <span id="passRate" class="stat-value">—</span>
-          <p>All graded attempts</p>
-        </div>
+      <div class="section-nav" role="tablist" aria-label="Profile sections">
+        <button id="tab-personal" class="btn-secondary" type="button" role="tab" aria-controls="personal" aria-selected="true">Personal info</button>
+        <button id="tab-progress" class="btn-secondary" type="button" role="tab" aria-controls="progress" aria-selected="false" tabindex="-1">Progress</button>
+        <button id="tab-audits" class="btn-secondary" type="button" role="tab" aria-controls="audits" aria-selected="false" tabindex="-1">Audits</button>
+        <button id="tab-activities" class="btn-secondary" type="button" role="tab" aria-controls="activities" aria-selected="false" tabindex="-1">Projects & exercises</button>
+        <button id="tab-skills" class="btn-secondary" type="button" role="tab" aria-controls="skills" aria-selected="false" tabindex="-1">Skills</button>
+        <button id="tab-results" class="btn-secondary" type="button" role="tab" aria-controls="results" aria-selected="false" tabindex="-1">Results</button>
+      </div>
+
+      <section id="personal" class="card" role="tabpanel" aria-labelledby="tab-personal" tabindex="0">
+        <h2 id="personalTitle">Personal Info</h2>
+        <p><strong>Name:</strong> <span id="fullName">—</span></p>
+        <p><strong>Email:</strong> <span id="email">—</span></p>
+        <p><strong>Campus:</strong> <span id="campus">—</span></p>
+        <p><strong>Joined:</strong> <span id="joined">—</span></p>
       </section>
 
-      <section aria-labelledby="statisticsTitle">
-        <h2 id="statisticsTitle">Statistics</h2>
+      <section id="progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0" hidden>
+        <h2 id="progressTitle">Progress</h2>
+        <div class="stats" aria-label="Learning progress">
+          <div class="stat">
+            <h3 class="stat-label">Level</h3>
+            <span id="level" class="stat-value">—</span>
+            <p>Highest programme level</p>
+          </div>
+          <div class="stat">
+            <h3 class="stat-label">Total XP</h3>
+            <span id="totalXP" class="stat-value">—</span>
+            <p>All learning paths</p>
+          </div>
+        </div>
         <div class="card">
           <h3>XP Over Time</h3>
           <p>Monthly XP across all learning paths, including piscines. Dates use UTC.</p>
           <div id="xpChart" class="graph"></div>
         </div>
-        <div class="card">
-          <h3>Pass vs Fail</h3>
-          <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
-          <div id="pfChart" class="graph"></div>
+      </section>
+
+      <section id="audits" class="card" role="tabpanel" aria-labelledby="tab-audits" tabindex="0" hidden>
+        <h2 id="auditsTitle">Audits</h2>
+        <p><strong>Ratio:</strong> <span id="auditRatio">—</span></p>
+        <p><strong>Done:</strong> <span id="auditGiven">—</span></p>
+        <p><strong>Received:</strong> <span id="auditReceived">—</span></p>
+        <p id="auditBalance"></p>
+        <p>These totals measure audit XP, rather than the number of audits.</p>
+      </section>
+
+      <section id="activities" class="card" role="tabpanel" aria-labelledby="tab-activities" tabindex="0" hidden>
+        <h2 id="activitiesTitle">Projects & Exercises</h2>
+        <p>XP grouped by activity across all learning paths, including piscines. Paths distinguish activities with the same name.</p>
+        <p id="activitySummary"></p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Activity</th>
+                <th scope="col">Type</th>
+                <th scope="col">XP</th>
+                <th scope="col">Learning path</th>
+              </tr>
+            </thead>
+            <tbody id="activitiesBody"></tbody>
+          </table>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="resultsTitle">
+      <section id="skills" class="card" role="tabpanel" aria-labelledby="tab-skills" tabindex="0" hidden>
+        <h2 id="skillsTitle">Skills</h2>
+        <p>Highest recorded value per skill, sorted from highest to lowest.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Skill</th>
+                <th scope="col">Recorded value</th>
+              </tr>
+            </thead>
+            <tbody id="skillsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="results" class="card" role="tabpanel" aria-labelledby="tab-results" tabindex="0" hidden>
         <h2 id="resultsTitle">Recent Results</h2>
+        <p><strong>Pass rate:</strong> <span id="passRate">—</span></p>
+        <p id="attemptSummary"></p>
+        <h3>Pass vs Fail</h3>
+        <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
+        <div id="pfChart" class="graph"></div>
+        <h3>Attempt History</h3>
         <p>Your 20 most recent attempts. Dates use UTC.</p>
         <div class="table-scroll">
           <table>
