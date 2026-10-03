@@ -128,6 +128,34 @@ export function renderAuditChart(given, received) {
   box.appendChild(svg);
 }
 
+export function renderAuditRatioChart(given, received) {
+  const box = document.getElementById('auditRatioChart');
+  box.replaceChildren();
+  if (!received) {
+    box.textContent = 'Ratio available once you receive audit XP.';
+    return;
+  }
+
+  const ratio = given / received;
+  const maximum = Math.max(2, Math.ceil(ratio));
+  const x = (value) => 16 + value / maximum * 328;
+  const color = ratio >= 1 ? 'var(--success)' : 'var(--danger)';
+  const svg = svgEl('svg', {
+    viewBox: '0 0 360 90', role: 'img',
+    'aria-label': `Audit ratio ${ratio.toFixed(2)}. Balanced at 1.00. Scale 0 to ${maximum.toFixed(2)}.`,
+  });
+  svg.appendChild(svgEl('rect', { x: 16, y: 36, width: 328, height: 18, rx: 9, fill: 'var(--border)' }));
+  svg.appendChild(svgEl('rect', { x: 16, y: 36, width: x(ratio) - 16, height: 18, rx: 9, fill: color }));
+  svg.appendChild(svgEl('line', { x1: x(1), x2: x(1), y1: 28, y2: 62, stroke: 'var(--text)', 'stroke-width': 2 }));
+  svg.appendChild(svgEl('circle', { cx: x(ratio), cy: 45, r: 6, fill: 'var(--text)' }));
+  svg.appendChild(svgEl('text', { x: x(1) + 6, y: 20, 'font-size': 16, fill: 'var(--muted)' }, '1.00 · Balanced'));
+  svg.appendChild(svgEl('text', { x: 16, y: 80, 'font-size': 16, fill: 'var(--muted)' }, '0'));
+  svg.appendChild(svgEl('text', {
+    x: 344, y: 80, 'text-anchor': 'end', 'font-size': 16, fill: 'var(--muted)',
+  }, maximum.toFixed(2)));
+  box.appendChild(svg);
+}
+
 function svgEl(tag, attributes = {}, text = '') {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);

@@ -35,10 +35,12 @@
 
       <section id="personal" class="card" role="tabpanel" aria-labelledby="tab-personal" tabindex="0">
         <h2 id="personalTitle">Personal Info</h2>
-        <p><strong>Name:</strong> <span id="fullName">—</span></p>
-        <p><strong>Email:</strong> <span id="email">—</span></p>
-        <p><strong>Campus:</strong> <span id="campus">—</span></p>
-        <p><strong>Joined:</strong> <span id="joined">—</span></p>
+        <p id="fullName" class="profile-name">—</p>
+        <dl class="personal-details">
+          <div><dt>Email</dt><dd id="email">—</dd></div>
+          <div><dt>Campus</dt><dd id="campus">—</dd></div>
+          <div><dt>Joined</dt><dd id="joined">—</dd></div>
+        </dl>
       </section>
 
       <section id="progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0" hidden>
@@ -59,7 +61,13 @@
 
       <section id="audits" class="card" role="tabpanel" aria-labelledby="tab-audits" tabindex="0" hidden>
         <h2 id="auditsTitle">Audits</h2>
-        <p><strong>Ratio:</strong> <span id="auditRatio">—</span></p>
+        <div class="audit-overview">
+          <div>
+            <span class="stat-label">Audit ratio</span>
+            <span id="auditRatio" class="stat-value">—</span>
+          </div>
+          <div id="auditRatioChart" class="graph"></div>
+        </div>
         <p><strong>Done:</strong> <span id="auditGiven">—</span></p>
         <p><strong>Received:</strong> <span id="auditReceived">—</span></p>
         <p id="auditBalance"></p>

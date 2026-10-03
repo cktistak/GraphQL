@@ -135,6 +135,51 @@ button:disabled {
   margin: 5rem auto;
 }
 
+.card .profile-name {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.personal-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.personal-details > div {
+  padding-left: .85rem;
+  border-left: 2px solid var(--accent);
+}
+
+.personal-details > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.personal-details dt {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.personal-details dd {
+  margin-top: .25rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.audit-overview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.audit-overview svg {
+  max-width: 520px;
+}
+
 .login-card h1 {
   font-size: 1.75rem;
 }
@@ -316,7 +361,9 @@ tr:hover td {
 }
 
 @media (max-width: 480px) {
-  .stats {
+  .stats,
+  .personal-details,
+  .audit-overview {
     grid-template-columns: 1fr;
   }
 

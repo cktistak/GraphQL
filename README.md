@@ -7,6 +7,7 @@ No dependencies or build step are required.
 The Statistics tab contains three SVG graphs: monthly XP, passed versus failed
 attempts, and audit XP done versus received. Graphs render on the first visit and
 reuse the loaded profile data.
+The Audits tab also shows a ratio indicator with a balanced marker at 1.00.
 
 ## Run locally
 

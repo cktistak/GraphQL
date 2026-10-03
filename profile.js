@@ -1,4 +1,4 @@
-import { renderXPChart, renderDonutChart, renderAuditChart } from './charts.js';
+import { renderXPChart, renderDonutChart, renderAuditChart, renderAuditRatioChart } from './charts.js';
 
 const byId = (id) => document.getElementById(id);
 const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) : '—';
@@ -53,6 +53,7 @@ function renderAudits({ transactions }) {
       ? `${(-difference).toLocaleString()} more audit XP needed to reach a ratio of 1.00.`
       : `${difference.toLocaleString()} audit XP above a ratio of 1.00.`,
   });
+  renderAuditRatioChart(given, received);
 }
 
 function renderActivities({ transactions }) {
