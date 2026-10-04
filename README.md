@@ -1,13 +1,13 @@
 # Zone01 Profile
 
 A vanilla JavaScript dashboard for Zone01 Athens. Seven tabs show personal
-information, progress, audits, projects and exercises, skills, recent results, and statistics.
-No dependencies or build step are required.
+information, progress, audits, projects and exercises, skills, recent results,
+and statistics. No dependencies or build step are required.
 
-The Statistics tab contains three SVG graphs: monthly XP, passed versus failed
-attempts, and audit XP done versus received. Graphs render on the first visit and
-reuse the loaded profile data.
-The Audits tab also shows a ratio indicator with a balanced marker at 1.00.
+The Statistics tab contains two SVG graphs: monthly XP and passed versus failed
+attempts. Graphs render on the first visit and reuse the loaded profile data.
+The Audits tab shows audit XP totals and a ratio indicator with a balanced
+marker at 1.00.
 
 ## Run locally
 
@@ -18,6 +18,7 @@ python3 -m http.server 8080
 ```
 
 Open http://localhost:8080 and sign in with your Zone01 account.
+
 Serve the files over HTTP; opening the HTML directly does not support these modules.
 
 | File | Responsibility |
@@ -29,5 +30,5 @@ Serve the files over HTTP; opening the HTML directly does not support these modu
 | `js/charts.js` | SVG charts and shared container/empty-state handling |
 | `css/style.css`, `assets/` | Styles and local fonts |
 
-Keep these folders shallow while the project is small. Each JavaScript module
-has one main responsibility; split further when there is a concrete need.
+Keep these folders shallow while the project is small. Split modules further
+only when there is a concrete need.

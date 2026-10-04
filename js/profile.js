@@ -1,4 +1,4 @@
-import { renderXPChart, renderDonutChart, renderAuditChart, renderAuditRatioChart } from './charts.js';
+import { renderXPChart, renderDonutChart, renderAuditRatioChart } from './charts.js';
 
 const byId = (id) => document.getElementById(id);
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -115,7 +115,6 @@ function renderStatistics({ transactions, results }) {
   const { passed, failed } = resultCounts(results);
   renderXPChart(transactions.filter((tx) => tx.type === 'xp'));
   renderDonutChart(passed, failed);
-  renderAuditChart(sum(transactions, 'up'), sum(transactions, 'down'));
 }
 
 function setText(values) {

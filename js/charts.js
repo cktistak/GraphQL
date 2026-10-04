@@ -1,20 +1,24 @@
+const monthFormatter = new Intl.DateTimeFormat('en-GB', {
+  month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
 export function renderXPChart(transactions) {
   const box = chartContainer('xpChart', transactions.length, 'No XP yet.');
   if (!box) return;
 
   const monthly = new Map();
-  for (const transaction of transactions) {
-    const month = new Date(transaction.createdAt).toISOString().slice(0, 7);
-    monthly.set(month, (monthly.get(month) || 0) + Number(transaction.amount));
+  for (const tx of transactions) {
+    const month = new Date(tx.createdAt).toISOString().slice(0, 7);
+    monthly.set(month, (monthly.get(month) || 0) + Number(tx.amount));
   }
 
   const months = [...monthly.keys()].sort();
   const date = new Date(`${months[0]}-01T00:00:00Z`);
-  const lastMonth = new Date(`${months.at(-1)}-01T00:00:00Z`);
+  const last = months.at(-1);
   const data = [];
-  while (date <= lastMonth) {
+  while (date.toISOString().slice(0, 7) <= last) {
     const month = date.toISOString().slice(0, 7);
-    data.push({ month, amount: monthly.get(month) || 0 });
+    data.push({ label: monthFormatter.format(date), amount: monthly.get(month) || 0 });
     date.setUTCMonth(date.getUTCMonth() + 1);
   }
 
@@ -22,42 +26,45 @@ export function renderXPChart(transactions) {
   const height = 260;
   const left = 55;
   const top = 15;
-  const plotWidth = width - left - 15;
   const plotHeight = height - top - 55;
-  const minimum = Math.min(0, ...data.map((month) => month.amount));
-  const maximum = Math.max(1, ...data.map((month) => month.amount));
+  const columnWidth = (width - left - 15) / data.length;
+  const minimum = Math.min(0, ...data.map((item) => item.amount));
+  const maximum = Math.max(1, ...data.map((item) => item.amount));
   const y = (amount) => top + (maximum - amount) / (maximum - minimum) * plotHeight;
-  const columnWidth = plotWidth / data.length;
-  const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': 'XP earned per month' });
+  const svg = svgEl('svg', {
+    viewBox: `0 0 ${width} ${height}`, role: 'img',
+    'aria-label': 'XP earned per month', 'aria-describedby': 'xpValuesDescription',
+  });
   svg.style.minWidth = `${width}px`;
+  svg.appendChild(svgEl('desc', { id: 'xpValuesDescription' },
+    data.map(({ label, amount }) => `${label}: ${amount.toLocaleString()} XP`).join('; ')
+  ));
 
   for (let tick = 0; tick <= 4; tick++) {
     const amount = minimum + (maximum - minimum) * tick / 4;
-    svg.appendChild(svgEl('line', { x1: left, x2: width - 15, y1: y(amount), y2: y(amount), stroke: 'var(--border)' }));
-    svg.appendChild(svgEl('text', {
-      x: left - 8, y: y(amount) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)',
-    }, Math.round(amount).toLocaleString()));
+    svg.appendChild(svgEl('line', {
+      x1: left, x2: width - 15, y1: y(amount), y2: y(amount), stroke: 'var(--border)',
+    }));
+    drawText(svg, left - 8, y(amount) + 4, Math.round(amount).toLocaleString(), {
+      'text-anchor': 'end',
+    });
   }
 
-  data.forEach(({ month, amount }, index) => {
+  data.forEach(({ label, amount }, index) => {
     const x = left + columnWidth * index + 4;
-    const label = new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', {
-      month: 'short', year: 'numeric', timeZone: 'UTC',
-    });
-    const description = `${label}: ${amount.toLocaleString()} XP`;
+    const center = x + (columnWidth - 8) / 2;
     const bar = svgEl('rect', {
       x, y: Math.min(y(0), y(amount)), width: columnWidth - 8,
       height: Math.abs(y(amount) - y(0)), rx: 3, fill: 'var(--accent)',
-      tabindex: 0, 'aria-label': description,
     });
-    bar.appendChild(svgEl('title', {}, description));
+    bar.appendChild(svgEl('title', {}, `${label}: ${amount.toLocaleString()} XP`));
     svg.appendChild(bar);
-    svg.appendChild(svgEl('text', {
-      x: x + (columnWidth - 8) / 2, y: top + plotHeight + 20,
-      'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)',
-      transform: `rotate(-30,${x + (columnWidth - 8) / 2},${top + plotHeight + 20})`,
-    }, label));
+    drawText(svg, center, top + plotHeight + 20, label, {
+      'text-anchor': 'middle',
+      transform: `rotate(-30,${center},${top + plotHeight + 20})`,
+    });
   });
+
   box.appendChild(svg);
 }
 
@@ -66,10 +73,16 @@ export function renderDonutChart(passed, failed) {
   const box = chartContainer('pfChart', total, 'No graded results yet.');
   if (!box) return;
 
-  const svg = svgEl('svg', { viewBox: '0 0 360 220', role: 'img', 'aria-label': `${passed} passed and ${failed} failed attempts` });
+  const svg = svgEl('svg', {
+    viewBox: '0 0 360 220', role: 'img',
+    'aria-label': `${passed} passed and ${failed} failed attempts`,
+  });
   const circumference = 2 * Math.PI * 70;
   const passedLength = passed / total * circumference;
-  svg.appendChild(svgEl('circle', { cx: 105, cy: 110, r: 70, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 26 }));
+  svg.appendChild(svgEl('circle', {
+    cx: 105, cy: 110, r: 70, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 26,
+  }));
+
   if (passed > 0) {
     svg.appendChild(svgEl('circle', {
       cx: 105, cy: 110, r: 70, fill: 'none', stroke: 'var(--success)', 'stroke-width': 26,
@@ -77,42 +90,24 @@ export function renderDonutChart(passed, failed) {
       transform: 'rotate(-90 105 110)',
     }));
   }
-  svg.appendChild(svgEl('text', { x: 105, y: 110, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 'bold', fill: 'var(--text)' }, total));
-  svg.appendChild(svgEl('text', { x: 105, y: 132, 'text-anchor': 'middle', 'font-size': 14, fill: 'var(--muted)' }, 'Attempts'));
 
-  [{ label: 'Pass', amount: passed, color: 'var(--success)' }, { label: 'Fail', amount: failed, color: 'var(--danger)' }]
-    .forEach(({ label, amount, color }, index) => {
-      const y = 87 + index * 30;
-      svg.appendChild(svgEl('rect', { x: 200, y, width: 14, height: 14, rx: 2, fill: color }));
-      svg.appendChild(svgEl('text', { x: 222, y: y + 12, 'font-size': 14, fill: 'var(--text)' }, `${label}: ${amount}`));
+  drawText(svg, 105, 110, total, {
+    'text-anchor': 'middle', 'font-size': 24, 'font-weight': 'bold', fill: 'var(--text)',
+  });
+  drawText(svg, 105, 132, 'Attempts', { 'text-anchor': 'middle', 'font-size': 14 });
+
+  const legend = [
+    { label: 'Pass', amount: passed, color: 'var(--success)' },
+    { label: 'Fail', amount: failed, color: 'var(--danger)' },
+  ];
+  legend.forEach(({ label, amount, color }, index) => {
+    const y = 87 + index * 30;
+    svg.appendChild(svgEl('rect', { x: 200, y, width: 14, height: 14, rx: 2, fill: color }));
+    drawText(svg, 222, y + 12, `${label}: ${amount}`, {
+      'font-size': 14, fill: 'var(--text)',
     });
-  box.appendChild(svg);
-}
-
-export function renderAuditChart(given, received) {
-  const box = chartContainer('auditChart', given || received, 'No audit XP yet.');
-  if (!box) return;
-
-  const maximum = Math.max(given, received, 1);
-  const svg = svgEl('svg', {
-    viewBox: '0 0 640 160', role: 'img',
-    'aria-label': `Audit XP: ${given.toLocaleString()} done, ${received.toLocaleString()} received`,
   });
-  svg.style.minWidth = '640px';
-  [{ label: 'Done', amount: given, color: 'var(--success)' },
-    { label: 'Received', amount: received, color: 'var(--accent)' }].forEach(({ label, amount, color }, index) => {
-    const y = 30 + index * 65;
-    svg.appendChild(svgEl('text', {
-      x: 100, y: y + 20, 'text-anchor': 'end', 'font-size': 14, fill: 'var(--text)',
-    }, label));
-    svg.appendChild(svgEl('rect', { x: 110, y, width: 350, height: 30, rx: 4, fill: 'var(--border)' }));
-    const bar = svgEl('rect', { x: 110, y, width: amount / maximum * 350, height: 30, rx: 4, fill: color });
-    bar.appendChild(svgEl('title', {}, `${label}: ${amount.toLocaleString()} XP`));
-    svg.appendChild(bar);
-    svg.appendChild(svgEl('text', {
-      x: 625, y: y + 20, 'text-anchor': 'end', 'font-size': 14, fill: 'var(--text)',
-    }, `${amount.toLocaleString()} XP`));
-  });
+
   box.appendChild(svg);
 }
 
@@ -128,15 +123,21 @@ export function renderAuditRatioChart(given, received) {
     viewBox: '0 0 360 90', role: 'img',
     'aria-label': `Audit ratio ${ratio.toFixed(2)}. Balanced at 1.00. Scale 0 to ${maximum.toFixed(2)}.`,
   });
-  svg.appendChild(svgEl('rect', { x: 16, y: 36, width: 328, height: 18, rx: 9, fill: 'var(--border)' }));
-  svg.appendChild(svgEl('rect', { x: 16, y: 36, width: x(ratio) - 16, height: 18, rx: 9, fill: color }));
-  svg.appendChild(svgEl('line', { x1: x(1), x2: x(1), y1: 28, y2: 62, stroke: 'var(--text)', 'stroke-width': 2 }));
+
+  svg.appendChild(svgEl('rect', {
+    x: 16, y: 36, width: 328, height: 18, rx: 9, fill: 'var(--border)',
+  }));
+  svg.appendChild(svgEl('rect', {
+    x: 16, y: 36, width: x(ratio) - 16, height: 18, rx: 9, fill: color,
+  }));
+  svg.appendChild(svgEl('line', {
+    x1: x(1), x2: x(1), y1: 28, y2: 62, stroke: 'var(--text)', 'stroke-width': 2,
+  }));
   svg.appendChild(svgEl('circle', { cx: x(ratio), cy: 45, r: 6, fill: 'var(--text)' }));
-  svg.appendChild(svgEl('text', { x: x(1) + 6, y: 20, 'font-size': 16, fill: 'var(--muted)' }, '1.00 · Balanced'));
-  svg.appendChild(svgEl('text', { x: 16, y: 80, 'font-size': 16, fill: 'var(--muted)' }, '0'));
-  svg.appendChild(svgEl('text', {
-    x: 344, y: 80, 'text-anchor': 'end', 'font-size': 16, fill: 'var(--muted)',
-  }, maximum.toFixed(2)));
+  drawText(svg, x(1) + 6, 20, '1.00 · Balanced', { 'font-size': 16 });
+  drawText(svg, 16, 80, '0', { 'font-size': 16 });
+  drawText(svg, 344, 80, maximum.toFixed(2), { 'text-anchor': 'end', 'font-size': 16 });
+
   box.appendChild(svg);
 }
 
@@ -145,6 +146,12 @@ function chartContainer(id, hasData, emptyMessage) {
   box.replaceChildren();
   if (!hasData) box.textContent = emptyMessage;
   return hasData ? box : null;
+}
+
+function drawText(svg, x, y, text, attributes = {}) {
+  svg.appendChild(svgEl('text', {
+    x, y, 'font-size': 12, fill: 'var(--muted)', ...attributes,
+  }, text));
 }
 
 function svgEl(tag, attributes = {}, text = '') {
