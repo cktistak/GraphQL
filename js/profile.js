@@ -1,7 +1,11 @@
 import { renderXPChart, renderDonutChart, renderAuditChart, renderAuditRatioChart } from './charts.js';
 
 const byId = (id) => document.getElementById(id);
-const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) : '—';
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+});
+const formatDate = (date) =>
+  date ? dateFormatter.format(new Date(date)) : '—';
 const sum = (transactions, type) => transactions.reduce(
   (total, tx) => total + (tx.type === type ? Number(tx.amount) : 0), 0);
 const activityName = (activity) => activity.object?.name || activity.path?.split('/').filter(Boolean).pop() || '—';
@@ -19,8 +23,7 @@ const sections = {
 export function renderHeader({ user }) {
   setText({
     userLogin: `${user.login}'s profile`,
-    userDetails: [`ID ${user.id}`, user.campus, user.createdAt && `Joined ${formatDate(user.createdAt)}`]
-      .filter(Boolean).join(' · '),
+    userDetails: `ID ${user.id}`,
   });
 }
 
