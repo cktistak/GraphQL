@@ -111,17 +111,16 @@ export function renderDonutChart(passed, failed) {
   box.appendChild(svg);
 }
 
-export function renderAuditRatioChart(given, received) {
-  const box = chartContainer('auditRatioChart', received, 'Ratio available once you receive audit XP.');
+export function renderAuditRatioChart(ratio) {
+  const box = chartContainer('auditRatioChart', ratio != null, 'Ratio available once you receive audit XP.');
   if (!box) return;
 
-  const ratio = given / received;
   const maximum = Math.max(2, Math.ceil(ratio));
   const x = (value) => 16 + value / maximum * 328;
   const color = ratio >= 1 ? 'var(--success)' : 'var(--danger)';
   const svg = svgEl('svg', {
     viewBox: '0 0 360 90', role: 'img',
-    'aria-label': `Audit ratio ${ratio.toFixed(2)}. Balanced at 1.00. Scale 0 to ${maximum.toFixed(2)}.`,
+    'aria-label': `Audit ratio ${ratio.toFixed(1)}. Balanced at 1.00. Scale 0 to ${maximum.toFixed(2)}.`,
   });
 
   svg.appendChild(svgEl('rect', {

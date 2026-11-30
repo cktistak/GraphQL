@@ -10,29 +10,15 @@ const sum = (transactions, type) => transactions.reduce(
   (total, tx) => total + (tx.type === type ? Number(tx.amount) : 0), 0);
 const activityName = (activity) => activity.object?.name || activity.path?.split('/').filter(Boolean).pop() || '—';
 
-const sections = {
-  personal: renderPersonal,
-  progress: renderProgress,
-  audits: renderAudits,
-  activities: renderActivities,
-  skills: renderSkills,
-  results: renderResults,
-  statistics: renderStatistics,
-};
-
-export function renderHeader({ user }) {
-  setText({
-    userLogin: `${user.login}'s profile`,
-    userDetails: `ID ${user.id}`,
-  });
-}
-
-export function renderSection(id, profile) {
-  sections[id](profile);
+export function renderProfile(profile) {
+  [renderPersonal, renderProgress, renderAudits, renderActivities, renderSkills, renderResults, renderStatistics]
+    .forEach((render) => render(profile));
 }
 
 function renderPersonal({ user }) {
   setText({
+    userLogin: `${user.login}'s profile`,
+    userDetails: `ID ${user.id}`,
     fullName: [user.firstName, user.lastName].filter(Boolean).join(' ') || '—',
     email: user.email || '—', campus: user.campus || '—', joined: formatDate(user.createdAt),
   });
@@ -45,18 +31,19 @@ function renderProgress({ level, transactions }) {
   });
 }
 
-function renderAudits({ transactions }) {
-  const given = sum(transactions, 'up');
-  const received = sum(transactions, 'down');
+function renderAudits({ user }) {
+  const given = user.totalUp ?? 0;
+  const received = user.totalDown ?? 0;
+  const ratio = received > 0 ? user.auditRatio : null;
   const difference = given - received;
   setText({
-    auditRatio: received > 0 ? (given / received).toFixed(2) : '—',
+    auditRatio: ratio == null ? '—' : ratio.toFixed(1),
     auditGiven: `${given.toLocaleString()} XP`, auditReceived: `${received.toLocaleString()} XP`,
     auditBalance: !received ? 'No received audit XP yet.' : difference < 0
       ? `${(-difference).toLocaleString()} more audit XP needed to reach a ratio of 1.00.`
       : `${difference.toLocaleString()} audit XP above a ratio of 1.00.`,
   });
-  renderAuditRatioChart(given, received);
+  renderAuditRatioChart(ratio);
 }
 
 function renderActivities({ transactions }) {

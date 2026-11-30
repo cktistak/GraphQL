@@ -42,7 +42,7 @@ export function extractUserId(sessionToken) {
   }
 }
 
-async function query(token, graphql, variables = {}) {
+async function query(token, graphql, variables) {
   const response = await fetch(GRAPHQL, {
     method: 'POST',
     headers: {
@@ -68,74 +68,38 @@ async function query(token, graphql, variables = {}) {
   return data.data;
 }
 
-async function loadAllRows(token, userId, graphql, table) {
-  const rows = [];
-  let after = 0;
-
-  // Keep requesting pages until empty, even if the server caps the page size.
-  while (true) {
-    const data = await query(token, graphql, { uid: userId, after });
-    const page = data[table];
-    if (!Array.isArray(page)) throw new Error('The API returned an unexpected response.');
-    if (!page.length) return rows;
-
-    for (const row of page) {
-      if (!Number.isSafeInteger(row.id) || row.id <= after) {
-        throw new Error('The API returned inconsistent pagination.');
+// XP and level only count the main module, like the intra dashboard.
+const PROFILE_QUERY = `
+  query Profile($uid: Int!) {
+    user { id login firstName lastName email campus createdAt auditRatio totalUp totalDown }
+    level: transaction(
+      where: {userId: {_eq: $uid}, type: {_eq: "level"}, event: {object: {type: {_eq: "module"}}}}
+      order_by: {amount: desc}
+      limit: 1
+    ) { amount }
+    transaction(
+      where: {
+        userId: {_eq: $uid}
+        _or: [
+          {type: {_eq: "xp"}, event: {object: {type: {_eq: "module"}}}}
+          {type: {_like: "skill_%"}}
+        ]
       }
-      after = row.id;
-      rows.push(row);
+      order_by: {createdAt: asc}
+    ) {
+      amount type createdAt path
+      object { name type }
+    }
+    result(where: {userId: {_eq: $uid}}, order_by: {createdAt: desc}) {
+      grade createdAt path
+      object { name type }
     }
   }
-}
+`;
 
 export async function loadProfile(token, userId) {
-  const [userData, transactions, results] = await Promise.all([
-    query(token, `
-      query Profile($uid: Int!) {
-        user { id login firstName lastName email campus createdAt }
-        level: transaction(
-          where: {
-            userId: {_eq: $uid}
-            type: {_eq: "level"}
-            event: {object: {type: {_eq: "module"}}}
-          }
-          order_by: {amount: desc}
-          limit: 1
-        ) { amount }
-      }
-    `, { uid: userId }),
-    loadAllRows(token, userId, `
-      query Transactions($uid: Int!, $after: Int!) {
-        transaction(
-          where: {
-            userId: {_eq: $uid}, id: {_gt: $after}
-            _or: [{type: {_in: ["xp", "up", "down"]}}, {type: {_like: "skill_%"}}]
-          }
-          order_by: {id: asc}
-          limit: 200
-        ) {
-          id amount type createdAt path
-          object { name type }
-        }
-      }
-    `, 'transaction'),
-    loadAllRows(token, userId, `
-      query Results($uid: Int!, $after: Int!) {
-        result(
-          where: {userId: {_eq: $uid}, id: {_gt: $after}}
-          order_by: {id: asc}
-          limit: 200
-        ) {
-          id grade createdAt path
-          object { name type }
-        }
-      }
-    `, 'result'),
-  ]);
-
-  const user = userData.user.find((user) => user.id === userId);
+  const data = await query(token, PROFILE_QUERY, { uid: userId });
+  const [user] = data.user;
   if (!user) throw new Error('Your user profile could not be found.');
-  results.sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt) || second.id - first.id);
-  return { user, level: userData.level[0]?.amount ?? null, transactions, results };
+  return { user, level: data.level[0]?.amount ?? null, transactions: data.transaction, results: data.result };
 }

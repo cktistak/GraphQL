@@ -18,7 +18,7 @@
 
   <main id="profileMain" aria-busy="true">
     <div id="loading">
-      <p id="loadingMessage" role="status">Loading your profile and learning history…</p>
+      <p id="loadingMessage" role="status">Loading your profile…</p>
       <button id="retryBtn" class="btn-secondary" type="button" hidden>Try Again</button>
     </div>
 
@@ -54,7 +54,7 @@
           <div class="stat">
             <h3 class="stat-label">Total XP</h3>
             <span id="totalXP" class="stat-value">—</span>
-            <p>All learning paths</p>
+            <p>Main module</p>
           </div>
         </div>
       </section>
@@ -76,7 +76,7 @@
 
       <section id="activities" class="card" role="tabpanel" aria-labelledby="tab-activities" tabindex="0" hidden>
         <h2>Projects & Exercises</h2>
-        <p>XP grouped by activity across all learning paths, including piscines. Paths distinguish activities with the same name.</p>
+        <p>Main module XP grouped by activity. Paths distinguish activities with the same name.</p>
         <p id="activitySummary"></p>
         <div class="table-scroll">
           <table>
@@ -135,7 +135,7 @@
         <h2>Statistics</h2>
         <div class="card">
           <h3>XP Over Time</h3>
-          <p>Monthly XP across all learning paths, including piscines. Dates use UTC.</p>
+          <p>Monthly main module XP. Dates use UTC.</p>
           <div id="xpChart" class="graph"></div>
         </div>
         <div class="card">
