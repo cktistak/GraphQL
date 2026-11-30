@@ -21,25 +21,18 @@ export async function signin(identifier, password) {
   return response.json();
 }
 
-export function extractUserId(sessionToken) {
+// A JWT is header.payload.signature; the payload is base64url-encoded JSON.
+// Expired tokens are rejected by the server, which logs the user out.
+export function extractUserId(token) {
   try {
-    const parts = sessionToken.split('.');
-    if (parts.length !== 3) throw new Error();
-
-    const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, '=');
-    const bytes = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
-    const claims = JSON.parse(new TextDecoder().decode(bytes));
-    const id = Number(claims['https://hasura.io/jwt/claims']?.['x-hasura-user-id'] || claims.sub || claims.id);
-
-    if (!Number.isSafeInteger(id) || id <= 0) throw new Error();
-    if (claims.exp != null && (!Number.isFinite(Number(claims.exp)) || Number(claims.exp) * 1000 <= Date.now())) {
-      throw new Error();
-    }
-    return id;
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(payload));
+    const id = Number(claims['https://hasura.io/jwt/claims']['x-hasura-user-id']);
+    if (id > 0) return id;
   } catch {
-    throw new SessionError('Invalid or expired session. Please sign in again.');
+    // Missing or malformed token: fall through.
   }
+  throw new SessionError('Invalid session. Please sign in again.');
 }
 
 async function query(token, graphql, variables) {
