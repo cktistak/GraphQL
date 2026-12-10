@@ -3,25 +3,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zone01 — Sign In</title>
+  <title>Zone01 Profile</title>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main class="card login-card">
+  <p id="loading">Loading…</p>
+
+  <main id="login" class="card login" hidden>
     <h1>Zone01 Profile</h1>
     <p>Sign in with your username or email.</p>
-
     <form id="loginForm">
       <label for="identifier">Username or email</label>
-      <input type="text" id="identifier" autocomplete="username" autocapitalize="none" required>
-
+      <input id="identifier" autocomplete="username" autocapitalize="none" required>
       <label for="password">Password</label>
-      <input type="password" id="password" autocomplete="current-password" required>
-
+      <input id="password" type="password" autocomplete="current-password" required>
       <p id="error" class="error" role="alert"></p>
-      <button class="btn-primary" type="submit">Sign In</button>
+      <button class="primary">Sign In</button>
     </form>
   </main>
+
+  <div id="profile" hidden>
+    <header>
+      <div>
+        <h1 id="userLogin"></h1>
+        <p id="userId"></p>
+      </div>
+      <button id="logout">Log Out</button>
+    </header>
+
+    <main>
+      <nav class="tabs" aria-label="Profile sections">
+        <button data-tab="personal" aria-current="true">Personal info</button>
+        <button data-tab="progress">Progress</button>
+        <button data-tab="audits">Audits</button>
+        <button data-tab="activities">Projects & exercises</button>
+        <button data-tab="skills">Skills</button>
+        <button data-tab="results">Results</button>
+        <button data-tab="statistics">Statistics</button>
+      </nav>
+
+      <section id="personal" class="card">
+        <h2>Personal Info</h2>
+        <p id="fullName" class="name"></p>
+        <dl class="details">
+          <div><dt>Email</dt><dd id="email"></dd></div>
+          <div><dt>Campus</dt><dd id="campus"></dd></div>
+          <div><dt>Joined</dt><dd id="joined"></dd></div>
+        </dl>
+      </section>
+
+      <section id="progress" hidden>
+        <h2>Progress</h2>
+        <div class="stats">
+          <div class="stat">
+            <h3 class="label">Level</h3>
+            <span id="level" class="value"></span>
+            <p>Highest programme level</p>
+          </div>
+          <div class="stat">
+            <h3 class="label">Total XP</h3>
+            <span id="totalXP" class="value"></span>
+            <p>Main module</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="audits" class="card" hidden>
+        <h2>Audits</h2>
+        <div class="audit">
+          <div>
+            <h3 class="label">Audit ratio</h3>
+            <span id="auditRatio" class="value"></span>
+          </div>
+          <div id="auditChart" class="graph"></div>
+        </div>
+        <p><strong>Done:</strong> <span id="auditDone"></span></p>
+        <p><strong>Received:</strong> <span id="auditReceived"></span></p>
+        <p id="auditBalance"></p>
+        <p>These totals measure audit XP, rather than the number of audits.</p>
+      </section>
+
+      <section id="activities" class="card" hidden>
+        <h2>Projects & Exercises</h2>
+        <p>Main module XP grouped by activity, highest first. Paths distinguish activities with the same name.</p>
+        <p id="activityCount"></p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Activity</th><th>Type</th><th>XP</th><th>Learning path</th></tr></thead>
+            <tbody id="activitiesBody"><tr><td class="empty" colspan="4">No activity XP yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="skills" class="card" hidden>
+        <h2>Skills</h2>
+        <p>Highest recorded value per skill, sorted from highest to lowest.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Skill</th><th>Recorded value</th></tr></thead>
+            <tbody id="skillsBody"><tr><td class="empty" colspan="2">No skills recorded yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="results" class="card" hidden>
+        <h2>Recent Results</h2>
+        <p><strong>Pass rate:</strong> <span id="passRate"></span></p>
+        <p id="attemptSummary"></p>
+        <h3>Attempt History</h3>
+        <p>Your 20 most recent attempts. Dates use UTC.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Project / exercise</th><th>Type</th><th>Grade</th><th>Outcome</th><th>Date</th></tr></thead>
+            <tbody id="resultsBody"><tr><td class="empty" colspan="5">No results yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="statistics" hidden>
+        <h2>Statistics</h2>
+        <div class="card">
+          <h3>XP Over Time</h3>
+          <p>Monthly main module XP. Dates use UTC.</p>
+          <div id="xpChart" class="graph">No XP yet.</div>
+        </div>
+        <div class="card">
+          <h3>Pass vs Fail</h3>
+          <p>All graded attempts. A grade of at least 100% passes; pending results are excluded.</p>
+          <div id="passFailChart" class="graph">No graded results yet.</div>
+        </div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

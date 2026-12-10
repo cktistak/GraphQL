@@ -1,104 +1,169 @@
-import { signin, extractUserId, loadProfile, SessionError } from './api.js';
-import { renderProfile } from './profile.js';
+import { signin, loadProfile } from './api.js';
+import { xpChart, passFailChart, auditChart } from './charts.js';
 
 const TOKEN_KEY = 'zone01_token';
 const byId = (id) => document.getElementById(id);
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-const errorMessage = (error) => error instanceof TypeError ? 'Cannot connect to Zone01. Please try again.' : error.message;
+const formatDate = (date) => new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC' });
+const nameOf = (item) => item.object?.name ?? item.path.split('/').pop();
+const typeOf = (item) => item.object?.type ?? '—';
+const statusOf = (grade) => (grade == null ? 'pending' : grade >= 1 ? 'pass' : 'fail');
+const countStatus = (results, status) => results.filter((result) => statusOf(result.grade) === status).length;
 
-async function handleLogin(event) {
-  event.preventDefault();
-  const identifier = byId('identifier').value.trim();
-  const password = byId('password').value;
-  const error = byId('error');
-  const button = event.currentTarget.querySelector('button');
-  error.textContent = '';
+// Session: the page shows the profile when a token is saved, and the login form otherwise.
 
-  if (!identifier || !password) {
-    error.textContent = 'Fill in all fields.';
-    return;
+async function start() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    try {
+      renderProfile(await loadProfile(token));
+      return show('profile');
+    } catch {
+      // The token expired or is invalid, or Zone01 could not be reached.
+      localStorage.removeItem(TOKEN_KEY);
+      byId('error').textContent = 'Could not load your profile. Please sign in again.';
+    }
   }
+  show('login');
+}
 
+async function login(event) {
+  event.preventDefault();
+  const button = event.target.querySelector('button');
+  const error = byId('error');
   button.disabled = true;
-  button.textContent = 'Signing in…';
+  error.textContent = '';
   try {
-    const token = await signin(identifier, password);
-    extractUserId(token); // Validate before saving the session.
+    const token = await signin(byId('identifier').value.trim(), byId('password').value);
     localStorage.setItem(TOKEN_KEY, token);
-    window.location.replace('profile.html');
+    location.reload();
   } catch (err) {
-    error.textContent = errorMessage(err);
+    // fetch fails with a TypeError when the server cannot be reached.
+    error.textContent = err instanceof TypeError ? 'Cannot connect to Zone01. Please try again.' : err.message;
     button.disabled = false;
-    button.textContent = 'Sign In';
   }
 }
 
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
-  window.location.replace('index.html');
+  location.reload();
 }
 
-function activateTab(selectedTab) {
-  for (const tab of tabs) {
-    const selected = tab === selectedTab;
-    tab.setAttribute('aria-selected', selected);
-    tab.tabIndex = selected ? 0 : -1;
-    byId(tab.getAttribute('aria-controls')).hidden = !selected;
+function show(view) {
+  for (const id of ['loading', 'login', 'profile']) byId(id).hidden = id !== view;
+}
+
+function selectTab(selected) {
+  for (const tab of document.querySelectorAll('[data-tab]')) {
+    tab.setAttribute('aria-current', tab === selected);
+    byId(tab.dataset.tab).hidden = tab !== selected;
   }
 }
 
-function initializeTabs() {
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateTab(tab));
-    tab.addEventListener('keydown', (event) => {
-      const next = {
-        ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        Home: 0, End: tabs.length - 1,
-      }[event.key];
-      if (next == null) return;
-      event.preventDefault();
-      activateTab(tabs[next]);
-      tabs[next].focus();
-    });
+// Profile sections, one function per tab.
+
+function renderProfile({ user: [user], level: [level], transaction: transactions, result: results }) {
+  const xp = transactions.filter((tx) => tx.type === 'xp');
+  renderPersonal(user);
+  renderProgress(level?.amount, xp);
+  renderAudits(user);
+  renderActivities(xp);
+  renderSkills(transactions);
+  renderResults(results);
+  renderStatistics(xp, results);
+}
+
+function renderPersonal(user) {
+  setText({
+    userLogin: `${user.login}'s profile`,
+    userId: `ID ${user.id}`,
+    fullName: [user.firstName, user.lastName].join(' '),
+    email: user.email,
+    campus: user.campus,
+    joined: formatDate(user.createdAt),
   });
 }
 
-async function initializeProfile() {
-  const main = byId('profileMain');
-  const message = byId('loadingMessage');
-  const retry = byId('retryBtn');
-  main.setAttribute('aria-busy', 'true');
-  message.textContent = 'Loading your profile…';
-  retry.hidden = true;
+function renderProgress(level, xp) {
+  setText({
+    level: level ?? '—',
+    totalXP: xp.reduce((sum, tx) => sum + tx.amount, 0).toLocaleString(),
+  });
+}
 
-  try {
-    const token = localStorage.getItem(TOKEN_KEY);
-    renderProfile(await loadProfile(token, extractUserId(token)));
-    byId('loading').hidden = true;
-    byId('content').hidden = false;
-  } catch (error) {
-    if (error instanceof SessionError) return logout();
-    message.textContent = errorMessage(error);
-    retry.hidden = false;
-  } finally {
-    main.setAttribute('aria-busy', 'false');
+function renderAudits({ auditRatio, totalUp, totalDown }) {
+  const ratio = auditRatio ?? 0;
+  const difference = totalUp - totalDown;
+  setText({
+    auditRatio: ratio.toFixed(1),
+    auditDone: `${totalUp.toLocaleString()} XP`,
+    auditReceived: `${totalDown.toLocaleString()} XP`,
+    auditBalance: difference < 0
+      ? `${(-difference).toLocaleString()} more audit XP needed to reach a ratio of 1.00.`
+      : `${difference.toLocaleString()} audit XP above a ratio of 1.00.`,
+  });
+  byId('auditChart').innerHTML = auditChart(ratio);
+}
+
+function renderActivities(xp) {
+  // Group by path: activities can share a name, but not a path.
+  const activities = new Map();
+  for (const tx of xp) {
+    if (!activities.has(tx.path)) activities.set(tx.path, { name: nameOf(tx), type: typeOf(tx), path: tx.path, xp: 0 });
+    activities.get(tx.path).xp += tx.amount;
+  }
+  const sorted = [...activities.values()].sort((a, b) => b.xp - a.xp);
+  byId('activityCount').textContent = `${sorted.length} activities with XP`;
+  fillTable('activitiesBody', sorted.map((a) => [a.name, a.type, a.xp.toLocaleString(), a.path]));
+}
+
+function renderSkills(transactions) {
+  // A skill is recorded again each time it grows, so its highest amount is the current one.
+  const skills = new Map();
+  for (const { type, amount } of transactions) {
+    if (type.startsWith('skill_')) skills.set(type, Math.max(skills.get(type) ?? 0, amount));
+  }
+  const sorted = [...skills].sort((a, b) => b[1] - a[1]);
+  fillTable('skillsBody', sorted.map(([type, amount]) => [type.slice('skill_'.length).replace(/[-_]/g, ' '), amount]));
+}
+
+function renderResults(results) {
+  const passed = countStatus(results, 'pass');
+  const failed = countStatus(results, 'fail');
+  setText({
+    passRate: passed + failed ? `${(passed / (passed + failed) * 100).toFixed(1)}%` : '—',
+    attemptSummary: `${passed} passed · ${failed} failed · ${countStatus(results, 'pending')} pending attempts`,
+  });
+  fillTable('resultsBody', results.slice(0, 20).map((result) => {
+    const badge = document.createElement('span');
+    badge.className = `status ${statusOf(result.grade)}`;
+    badge.textContent = statusOf(result.grade);
+    const grade = result.grade == null ? '—' : `${(result.grade * 100).toFixed(1)}%`;
+    return [nameOf(result), typeOf(result), grade, badge, formatDate(result.createdAt)];
+  }));
+}
+
+function renderStatistics(xp, results) {
+  const passed = countStatus(results, 'pass');
+  const failed = countStatus(results, 'fail');
+  if (xp.length) byId('xpChart').innerHTML = xpChart(xp);
+  if (passed + failed) byId('passFailChart').innerHTML = passFailChart(passed, failed);
+}
+
+function setText(values) {
+  for (const [id, value] of Object.entries(values)) byId(id).textContent = value;
+}
+
+// Replaces the table's "nothing yet" row, if there is anything to show.
+function fillTable(id, rows) {
+  const body = byId(id);
+  if (rows.length) body.replaceChildren();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().append(value);
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const loginForm = byId('loginForm');
-  if (loginForm) {
-    loginForm.addEventListener('submit', handleLogin);
-    return;
-  }
-
-  byId('logoutBtn').addEventListener('click', logout);
-  byId('retryBtn').addEventListener('click', initializeProfile);
-  initializeTabs();
-  initializeProfile();
-});
-
-// If Back restores a cached profile after logging out, leave it.
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted && byId('logoutBtn') && !localStorage.getItem(TOKEN_KEY)) logout();
-});
+byId('loginForm').addEventListener('submit', login);
+byId('logout').addEventListener('click', logout);
+for (const tab of document.querySelectorAll('[data-tab]')) tab.addEventListener('click', () => selectTab(tab));
+start();
