@@ -13,6 +13,10 @@ main module only, matching the intra dashboard.
 The Statistics tab has two SVG graphs: monthly XP and passed versus failed
 attempts. The Audits tab has a third: the audit ratio, with a marker at 1.00.
 
+## Live
+
+https://cktistak.github.io/GraphQL/
+
 ## Run locally
 
 From the project directory:
