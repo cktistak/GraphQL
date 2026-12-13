@@ -5,10 +5,12 @@ tabs show personal information, progress, audits, projects and exercises,
 skills, recent results, and statistics. No dependencies or build step.
 
 All data comes from one GraphQL query in `js/api.js`. It combines the three
-required kinds: a normal query (`user`), queries with arguments (`transaction`
-and `result` with `where`, `order_by`, `limit` and the `$userId` variable), and
-nested fields (each transaction's and result's `object`). XP and level count the
-main module only, matching the intra dashboard.
+required kinds: a normal query (`user`), queries with arguments (`level`,
+`totalXp`, `transaction` and `result` with `where`, `order_by`, `limit` and the
+`$userId` variable), and nested fields (each transaction's and result's
+`object`). The headline XP total is an all-paths aggregate (`totalXp`), while
+the XP chart, activity table and level use the main module, matching the intra
+dashboard.
 
 The Statistics tab has two SVG graphs: monthly XP and passed versus failed
 attempts. The Audits tab has a third: the audit ratio, with a marker at 1.00.

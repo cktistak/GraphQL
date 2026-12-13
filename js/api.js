@@ -16,12 +16,17 @@ export async function signin(identifier, password) {
 
 // One request covering the three required kinds of query:
 // - normal: `user` takes no arguments;
-// - with arguments: `level`, `transaction` and `result` use where/order_by/limit and the $userId variable;
+// - with arguments: `level`, `totalXp`, `transaction` and `result` use
+//   where/order_by/limit and the $userId variable;
 // - nested: each transaction and result also selects its related `object`.
-// XP and level only count the main module, like the intra dashboard.
+// The activity list and level count the main module, like the intra dashboard;
+// totalXp is the all-paths total shown in Progress.
 const PROFILE_QUERY = `
   query Profile($userId: Int!) {
     user { id login firstName lastName email campus createdAt auditRatio totalUp totalDown }
+    totalXp: transaction_aggregate(
+      where: {userId: {_eq: $userId}, type: {_eq: "xp"}}
+    ) { aggregate { sum { amount } } }
     level: transaction(
       where: {userId: {_eq: $userId}, type: {_eq: "level"}, event: {object: {type: {_eq: "module"}}}}
       order_by: {amount: desc}

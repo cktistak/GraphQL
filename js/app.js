@@ -61,10 +61,10 @@ function selectTab(selected) {
 
 // Profile sections, one function per tab.
 
-function renderProfile({ user: [user], level: [level], transaction: transactions, result: results }) {
+function renderProfile({ user: [user], level: [level], totalXp, transaction: transactions, result: results }) {
   const xp = transactions.filter((tx) => tx.type === 'xp');
   renderPersonal(user);
-  renderProgress(level?.amount, xp);
+  renderProgress(level?.amount, totalXp?.aggregate?.sum?.amount, xp);
   renderAudits(user);
   renderActivities(xp);
   renderSkills(transactions);
@@ -83,10 +83,12 @@ function renderPersonal(user) {
   });
 }
 
-function renderProgress(level, xp) {
+function renderProgress(level, totalXp, xp) {
+  const mainXp = xp.reduce((sum, tx) => sum + tx.amount, 0);
   setText({
     level: level ?? '—',
-    totalXP: xp.reduce((sum, tx) => sum + tx.amount, 0).toLocaleString(),
+    totalXP: totalXp == null ? '—' : Number(totalXp).toLocaleString(),
+    mainXP: mainXp.toLocaleString(),
   });
 }
 
